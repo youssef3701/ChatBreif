@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Turn a messy client chat into a clear brief with tasks, price and date.">
+<title>ChatBrief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="ChatBrief turns a messy client chat into a clear work brief with tasks, price and date. Paste the chat, edit the result, and copy a confirmation message for WhatsApp. Works in English and Arabic.">
+<style>
+/* layout: cobalt hero (headline + chat-to-ticket proof), tool below, three steps */
+:root{--bg:#eef0fb;--card:#fff;--fg:#14163a;--mute:#565a7e;--line:#d5d8ee;--accent:#3a36d6;--on:#fff;--hero:#2a22b8;--sun:#ffc83d;--ink:#14163a;
+--disp:"Bricolage Grotesque","Alexandria",system-ui,sans-serif;--font:"IBM Plex Sans","Alexandria",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1028;--card:#191b3d;--fg:#eceeff;--mute:#a5a9d0;--line:#30336a;--accent:#a9a6ff;--on:#14163a;--hero:#211b8f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1028;--card:#191b3d;--fg:#eceeff;--mute:#a5a9d0;--line:#30336a;--accent:#a9a6ff;--on:#14163a;--hero:#211b8f;color-scheme:dark}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--font)}
+.in{max-width:1060px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{background:var(--hero);color:#fff;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+nav{display:flex;justify-content:space-between;align-items:center;padding-block:18px}
+nav b{font:800 21px var(--disp)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px;align-items:center;padding-block:36px 64px}
+.cols>*,.grid>*{min-width:0}
+h1{font:800 clamp(38px,6vw,64px)/1.05 var(--disp);margin:0 0 18px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--sun)}
+.hero p{font-size:18px;color:#d9d8ff;max-width:44ch;margin:0 0 24px}
+.cta{display:inline-block;background:var(--sun);color:var(--ink);font-weight:700;padding:13px 22px;border-radius:8px;border:0;font-size:16px}
+.proof{display:flex;flex-direction:column;gap:8px}
+.bub{align-self:flex-start;background:#fff;color:var(--ink);padding:8px 14px;border-radius:16px 16px 16px 4px;animation:in .5s both}
+[dir=rtl] .bub{border-radius:16px 16px 4px 16px}
+.bub:nth-child(2){animation-delay:.25s}.bub:nth-child(3){animation-delay:.5s}
+mark{background:var(--sun);color:var(--ink);border-radius:3px;padding:0 3px}
+.mini{align-self:flex-end;width:min(100%,330px);background:#fff;color:var(--ink);border-radius:10px;padding:16px 18px;margin-top:10px;rotate:-2deg;box-shadow:0 18px 40px #0b0752a0;animation:in .6s .9s both}
+.mini div{display:flex;justify-content:space-between;gap:12px;border-top:2px dashed #d5d8ee;padding-block:6px}
+.mini strong{font:800 18px var(--disp);display:block;margin-bottom:8px}
+@keyframes in{from{transform:translateY(14px);opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+main{padding-block:48px}
+h2{font:800 26px var(--disp);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.ticket{border:2px solid var(--fg);box-shadow:8px 8px 0 var(--accent)}
+[dir=rtl] .ticket{box-shadow:-8px 8px 0 var(--accent)}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+textarea,input{box-sizing:border-box;width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;padding:11px 18px;border:2px solid var(--accent);background:var(--accent);color:var(--on)}
+button.cta{border:0;background:var(--sun);color:var(--ink)}
+button.ghost{background:transparent;color:#fff;border-color:#ffffff70;padding:6px 14px}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.bar{margin-top:14px}
+#status{min-height:1.6em;margin:8px 0 0;font-weight:600}
+.tag{font-size:12.5px;color:var(--mute);margin:6px 0}
+ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;padding:0;margin:56px 0 0;list-style:none;counter-reset:s}
+li{counter-increment:s;border-top:3px solid var(--fg);padding-top:12px}
+li::before{content:counter(s);font:800 34px var(--disp);color:var(--accent)}
+li b{display:block;font-size:17px}li span{color:var(--mute)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Bricolage+Grotesque:wght@800&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+</head>
+<body>
+<div class="wrap">
+<div class="hero"><div class="in">
+<nav><b>ChatBrief</b><button class="ghost" id="lang" type="button"></button></nav>
+<div class="cols">
+<div><h1><span data-t="hA"></span> <em data-t="hB"></em></h1><p data-t="sub"></p><button class="cta" id="try" type="button" data-t="try"></button></div>
+<div class="proof" aria-hidden="true">
+<div class="bub" data-h="b1"></div><div class="bub" data-h="b2"></div><div class="bub" data-h="b3"></div>
+<div class="mini"><strong data-h="mt"></strong><div><span data-t="priceL"></span><mark data-h="mp"></mark></div><div><span data-t="dueL"></span><mark data-h="md"></mark></div></div>
+</div></div></div></div>
+<main class="in" id="tool">
+<div class="grid">
+<section>
+<h2 data-t="h1"></h2>
+<label for="chat" data-t="chatL"></label>
+<textarea id="chat" rows="11" dir="auto"></textarea>
+<p class="tag" data-t="priv"></p>
+<div class="bar"><button class="cta" id="go" type="button"></button></div>
+<p id="status" role="status"></p>
+</section>
+<section class="ticket">
+<h2 data-t="h2"></h2>
+<span class="tag" id="example"></span>
+<label for="title" data-t="titleL"></label><input id="title" dir="auto">
+<label for="tasks" data-t="tasksL"></label><textarea id="tasks" rows="5" dir="auto"></textarea>
+<div class="row"><div><label for="price" data-t="priceL"></label><input id="price" dir="auto"></div>
+<div><label for="due" data-t="dueL"></label><input id="due" dir="auto"></div></div>
+<label for="qs" data-t="qsL"></label><textarea id="qs" rows="3" dir="auto"></textarea>
+<div class="bar"><button id="copy" type="button"></button></div>
+<label for="msg" data-t="msgL"></label><textarea id="msg" rows="9" dir="auto" readonly></textarea>
+</section>
+</div>
+<ol><li><b data-t="s1"></b><span data-t="s1d"></span></li><li><b data-t="s2"></b><span data-t="s2d"></span></li><li><b data-t="s3"></b><span data-t="s3d"></span></li></ol>
+<p class="tag" data-t="foot" style="margin-top:40px"></p>
+</main>
+</div>
+<script>
+const T={
+en:{long:"That chat is too long. Paste 4,000 characters or fewer.",slow:"Too many tries. Wait a minute.",foot:"ChatBrief sends the text you paste to Anthropic's Claude AI to write the brief. This site does not save it. AI can make mistakes, so check every line.",hA:"Messy chat in.",hB:"Clear deal out.",try:"Try it with your chat",s1:"Paste the chat",s1d:"Copy your client's messages as they are.",s2:"Check the brief",s2d:"Fix the tasks, price and date.",s3:"Get a yes",s3d:"Send the message and ask your client to confirm.",sub:"Turn a messy client chat into a brief your client can confirm.",h1:"Client chat",chatL:"Paste the messages",priv:"The text is sent to Anthropic's Claude AI to write the brief. Remove names and phone numbers first.",go:"Make the brief",h2:"Brief",titleL:"Project",tasksL:"Tasks, one per line",priceL:"Price",dueL:"Delivery date",qsL:"Questions to ask the client",copy:"Copy message",msgL:"Message for your client",lang:"العربية",ex:"Example. Replace it with your own chat.",busy:"Writing your brief…",done:"Check every line before you send it.",empty:"Paste a chat first.",noai:"AI is not available in this view. You can still fill in the brief by hand.",fail:"The brief could not be made. Try again.",copied:"Copied. Paste it into WhatsApp.",sel:"Copy the selected text.",hi:"Hi! Here is what I understood:",ask:"Before I start:",ok:"If this is right, please reply CONFIRM. If not, tell me what to change.",tbd:"to be agreed",
+chat:"Hey, I need a logo for my coffee shop\nsomething warm, not too modern\nalso the menu design maybe? 2 pages\nI need it before the opening on 15 January\nbudget is around 150 dollars",
+s:{title:"Coffee shop logo and menu",tasks:"Logo in a warm, classic style\nTwo-page menu design",price:"About $150",due:"Before 15 January",qs:"Is the menu definitely included in the $150?\nHow many rounds of changes do you expect?"}},
+ar:{long:"المحادثة طويلة. الصق ٤٠٠٠ حرف أو أقل.",slow:"محاولات كثيرة. انتظر دقيقة.",foot:"يرسل ChatBrief النص الذي تلصقه إلى Claude من Anthropic لكتابة الملخص. هذا الموقع لا يحفظه. قد يخطئ الذكاء الاصطناعي، فراجع كل سطر.",hA:"محادثة مبعثرة.",hB:"واتفاق واضح.",try:"جرّبه على محادثتك",s1:"الصق المحادثة",s1d:"انسخ رسائل العميل كما هي.",s2:"راجع الملخص",s2d:"عدّل المهام والسعر والموعد.",s3:"احصل على الموافقة",s3d:"أرسل الرسالة واطلب من العميل تأكيدها.",sub:"حوّل محادثة العميل المبعثرة إلى ملخص واضح يؤكده العميل.",h1:"محادثة العميل",chatL:"الصق الرسائل",priv:"يُرسل النص إلى Claude لكتابة الملخص. احذف الأسماء وأرقام الهواتف أولاً.",go:"أنشئ الملخص",h2:"ملخص العمل",titleL:"المشروع",tasksL:"المهام، كل مهمة في سطر",priceL:"السعر",dueL:"موعد التسليم",qsL:"أسئلة للعميل",copy:"انسخ الرسالة",msgL:"رسالة للعميل",lang:"English",ex:"مثال. استبدله بمحادثتك.",busy:"جارٍ كتابة الملخص…",done:"راجع كل سطر قبل الإرسال.",empty:"الصق المحادثة أولاً.",noai:"الذكاء الاصطناعي غير متاح هنا. يمكنك ملء الملخص يدوياً.",fail:"تعذر إنشاء الملخص. حاول مرة أخرى.",copied:"تم النسخ. الصقها في واتساب.",sel:"انسخ النص المحدد.",hi:"مرحباً! هذا ما فهمته:",ask:"قبل أن أبدأ:",ok:"إذا كان هذا صحيحاً، أرسل «موافق». وإن لم يكن، أخبرني بما تريد تغييره.",tbd:"يُتفق عليه",
+chat:"محتاج لوجو للكافيه بتاعي\nحاجة دافية ومش مودرن قوي\nوممكن المنيو كمان؟ صفحتين\nعايزه قبل الافتتاح ١٥ يناير\nالميزانية حوالي ١٥٠ دولار",
+s:{title:"لوجو ومنيو لكافيه",tasks:"لوجو بطابع دافئ وكلاسيكي\nتصميم منيو من صفحتين",price:"حوالي ١٥٠ دولار",due:"قبل ١٥ يناير",qs:"هل المنيو مشمول في الـ ١٥٠ دولار؟\nكم جولة تعديلات تتوقع؟"}}};
+const F=["title","tasks","price","due","qs"],$=id=>document.getElementById(id);
+let L="en",isExample=true;
+const t=()=>T[L];
+function message(){const v=k=>$(k).value.trim(),lines=s=>s.split("\n").filter(x=>x.trim()).map(x=>"• "+x.trim()).join("\n");
+let m=t().hi+"\n\n*"+v("title")+"*\n"+lines(v("tasks"))+"\n\n"+t().priceL+": "+(v("price")||t().tbd)+"\n"+t().dueL+": "+(v("due")||t().tbd);
+if(v("qs"))m+="\n\n"+t().ask+"\n"+lines(v("qs"));
+$("msg").value=m+"\n\n"+t().ok}
+const H={en:{b1:"I need a <mark>logo</mark> for my coffee shop",b2:"before the opening on <mark>15 January</mark>",b3:"budget is around <mark>150 dollars</mark>",mt:"Coffee shop logo",mp:"About $150",md:"Before 15 January"},
+ar:{b1:"محتاج <mark>لوجو</mark> للكافيه",b2:"قبل الافتتاح <mark>١٥ يناير</mark>",b3:"الميزانية حوالي <mark>١٥٠ دولار</mark>",mt:"لوجو لكافيه",mp:"حوالي ١٥٠ دولار",md:"قبل ١٥ يناير"}};
+function paint(){document.querySelectorAll("[data-h]").forEach(e=>e.innerHTML=H[L][e.dataset.h]);document.querySelector(".wrap").dir=L==="ar"?"rtl":"ltr";document.querySelector(".wrap").lang=L;
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t()[e.dataset.t]);
+$("lang").textContent=t().lang;$("go").textContent=t().go;$("copy").textContent=t().copy;$("status").textContent="";
+if(isExample){$("chat").value=t().chat;F.forEach(k=>$(k).value=t().s[k])}
+$("example").textContent=isExample?t().ex:"";message()}
+$("lang").onclick=()=>{L=L==="en"?"ar":"en";paint()};
+$("chat").oninput=()=>{if(isExample){isExample=false;F.forEach(k=>$(k).value="");$("example").textContent="";message()}};
+F.forEach(k=>$(k).oninput=message);
+$("go").onclick=async()=>{const chat=$("chat").value.trim();if(!chat){$("status").textContent=t().empty;return}
+if(chat.length>4000){$("status").textContent=t().long;return}
+$("go").disabled=true;$("status").textContent=t().busy;
+try{const r=await fetch("/api/brief",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat,lang:L})});
+if(r.status===429){$("status").textContent=t().slow;return}
+if(!r.ok)throw 0;const o=await r.json();
+F.forEach(k=>$(k).value=String(o[k]||""));isExample=false;$("example").textContent="";message();$("status").textContent=t().done}
+catch(e){$("status").textContent=t().fail}
+finally{$("go").disabled=false}};
+$("copy").onclick=async()=>{message();try{await navigator.clipboard.writeText($("msg").value);$("status").textContent=t().copied}catch(e){$("msg").select();$("status").textContent=t().sel}};
+$("try").onclick=()=>$("tool").scrollIntoView();
+paint();
+</script>
+
+</body>
+</html>
